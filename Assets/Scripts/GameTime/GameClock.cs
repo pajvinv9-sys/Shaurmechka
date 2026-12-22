@@ -1,4 +1,5 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 
 /// <summary>
@@ -15,6 +16,9 @@ public class GameClock : MonoBehaviour
     [field: SerializeField] public float StartHour { get; private set; } = 9f;
     [field: SerializeField] public float EndHour { get; private set; } = 21f;
     [field: SerializeField] public float DayLengthSeconds { get; private set; } = 600f;
+
+
+    public TimeEvent[] Events;
 
     /// <summary>Текущее время в часах (например, 13.5 = 13:30).</summary>
     public float CurrentHour { get; private set; }

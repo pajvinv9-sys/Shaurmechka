@@ -1,9 +1,10 @@
-
 using System.Collections;
-using System.Runtime.CompilerServices;
-using Unity.VisualScripting;
 using UnityEngine;
 
+[CreateAssetMenu(
+    fileName = "Weightlessness",
+    menuName = "Scriptable Objects/GameEvent/Weightlessness"
+)]
 public class Weightlessness : GameEvent
 {
     private Rigidbody[] rigidbodies;
@@ -11,20 +12,11 @@ public class Weightlessness : GameEvent
 
     private Jump[] jumps;
 
-    private Coroutine deactivateCoroutine;
-
     [field: SerializeField]
     private float linearVelocityInStartEvent { get; set; }
 
-    [field: SerializeField]
-    private float EventDuration { get; set; }
-
     public override void Activate()
     {
-        // Защита от повторной активации
-        if (deactivateCoroutine != null)
-            StopCoroutine(deactivateCoroutine);
-
         IsActive = true;
 
         Deactivate();
@@ -54,8 +46,6 @@ public class Weightlessness : GameEvent
         {
             jump.OverJump = true;
         }
-
-        deactivateCoroutine = StartCoroutine(WaitToDeactivate(EventDuration));
     }
 
     public override void Deactivate()
@@ -87,14 +77,5 @@ public class Weightlessness : GameEvent
         jumps = null;
 
         IsActive = false;
-
-        deactivateCoroutine = null;
-    }
-
-    IEnumerator WaitToDeactivate(float time)
-    {
-        yield return new WaitForSeconds(time);
-
-        Deactivate();
     }
 }
