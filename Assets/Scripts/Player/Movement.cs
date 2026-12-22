@@ -1,6 +1,6 @@
-    using System.Collections;
-    using UnityEngine;
-    using UnityEngine.InputSystem;
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class Movement : MonoBehaviour
 {
@@ -20,7 +20,7 @@ public class Movement : MonoBehaviour
     public bool IsRun => Speed > 0 && RunModify > 1 && RunKey.IsPressed() && _moveInput.magnitude > 0.01f;
     public bool IsStay => _moveInput.magnitude < 0.01f;
 
-
+    public event Action<Vector2> MoveApplied;
 
     private void Awake()
     {
@@ -107,6 +107,9 @@ public class Movement : MonoBehaviour
         velocity.z = moveDirection.z * speedNow;
 
         Rigidbody.linearVelocity = velocity;
+
+        if (speedNow > 0f && _moveInput != Vector2.zero)
+            MoveApplied?.Invoke(_moveInput);
     }
 
     private void OnRun(InputAction.CallbackContext context)

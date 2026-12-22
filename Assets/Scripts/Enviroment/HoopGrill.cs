@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -9,6 +10,8 @@ using UnityEngine;
 [RequireComponent(typeof(Collider))]
 public class HoopGrill : MonoBehaviour
 {
+    public event Action<Cutlet> CutletCooked;
+
     private void OnTriggerEnter(Collider other)
     {
         // Проверяем, является ли вошедший в триггер объект котлетой.
@@ -22,6 +25,9 @@ public class HoopGrill : MonoBehaviour
 
             cutlet.Cook();
             BasketballScore.Instance.AddScore(transform, cutlet);
+
+            if (cutlet.IsCooked)
+                CutletCooked?.Invoke(cutlet);
         }
     }
 }

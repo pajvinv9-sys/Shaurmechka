@@ -39,6 +39,10 @@ public abstract class BaseIngredient : GrabbingItem, IActivate
 
     public bool IsCooked { get; private set; }
 
+    public static event Action<BaseIngredient, IngredientTag> IngredientAdded;
+    public static event Action<BaseIngredient, SouseBottle, IngredientTag> SauceAdded;
+    public static event Action<BaseIngredient, BaseIngredient> DishWrapped;
+
     private bool hasSauce;
 
     protected override void Awake()
@@ -85,10 +89,11 @@ public abstract class BaseIngredient : GrabbingItem, IActivate
 
         if (wasInHands && Grab.Instance != null)
         {
-            Grab.Instance.StartTake(cookedBase);
+            Grab.Instance.StartTake(cookedBase, isAutomatic: true);
         }
 
         Destroy(gameObject);
+        DishWrapped?.Invoke(this, cookedBase);
     }
 
     public void StopActivate()
@@ -124,6 +129,7 @@ public abstract class BaseIngredient : GrabbingItem, IActivate
         hasSauce = true;
         ingredientsInside.Add(sauceTag);
         SpawnVisualForTag(sauceTag, null);
+        SauceAdded?.Invoke(this, sauceBottle, sauceTag);
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -150,6 +156,7 @@ public abstract class BaseIngredient : GrabbingItem, IActivate
         EnsureCorrectOrientation();
         ingredientsInside.Add(tag);
         SpawnVisualForTag(tag, ingredient);
+        IngredientAdded?.Invoke(this, tag);
     }
 
     /// <summary>

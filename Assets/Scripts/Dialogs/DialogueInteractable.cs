@@ -12,6 +12,6 @@ public class DialogueInteractable : InteractiveObject
 
     public override void ObjectFound()
     {
-        DialogueManager.Instance.StartDialogue(Dialogue);
+        DialogueManager.Instance.StartDialogue(Dialogue, source: this);
     }
 }

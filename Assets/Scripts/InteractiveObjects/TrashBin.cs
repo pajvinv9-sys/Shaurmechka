@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -28,6 +30,9 @@ public class TrashBin : InteractiveObject
     [field: SerializeField] public float EatDuration { get; private set; } = 0.6f;
 
     private readonly Collider[] buffer = new Collider[16];
+    private readonly HashSet<Ingredient> pendingRemoval = new();
+
+    public event Action<GrabbingItem> ItemEaten;
 
     // Счётчик, потому что у игрока может быть несколько коллайдеров.
     private int playerColliders;
@@ -60,6 +65,9 @@ public class TrashBin : InteractiveObject
 
     private void FixedUpdate()
     {
+        // Destroy откладывается до конца кадра, а проверка может пройти несколько раз.
+        pendingRemoval.RemoveWhere(item => item == null);
+
         int count = Physics.OverlapSphereNonAlloc(
             Mouth.position,
             EatRadius,
@@ -79,7 +87,8 @@ public class TrashBin : InteractiveObject
             if (Grab.Instance != null && Grab.Instance.Item == item)
                 continue;
 
-            Eat(item);
+            if (pendingRemoval.Add(item))
+                Eat(item);
         }
     }
 
@@ -104,6 +113,7 @@ public class TrashBin : InteractiveObject
             StopCoroutine(eatRoutine);
 
         eatRoutine = StartCoroutine(EatRoutine());
+        ItemEaten?.Invoke(item);
     }
 
     private IEnumerator EatRoutine()

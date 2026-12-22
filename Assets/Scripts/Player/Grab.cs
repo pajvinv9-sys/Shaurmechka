@@ -30,6 +30,9 @@ public class Grab : MonoBehaviour
     public GrabbingItem Item { get; private set; }
     public IActivate ItemActivate { get; private set; }
     public LaunchBeam LaunchBeam { get; private set; }
+
+    /// <summary>Передаёт предмет и признак автоматического перехвата после заворачивания.</summary>
+    public event Action<GrabbingItem, bool> ItemTaken;
     
 
 
@@ -115,7 +118,7 @@ public class Grab : MonoBehaviour
     /// <summary>
     /// Начинает удержание объекта.
     /// </summary>
-    public void StartTake(GrabbingItem interactiveObject)
+    public void StartTake(GrabbingItem interactiveObject, bool isAutomatic = false)
     {
         if (interactiveObject == null || interactiveObject.Rigidbody == null)
             return;
@@ -156,6 +159,7 @@ public class Grab : MonoBehaviour
         }
 
         takeCoroutine = StartCoroutine(Take());
+        ItemTaken?.Invoke(Item, isAutomatic);
     }
 
     /// <summary>

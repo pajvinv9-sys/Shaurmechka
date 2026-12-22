@@ -116,7 +116,7 @@ public class Customer : InteractiveObject
         };
 
         // Заказ считается принятым, когда игрок пролистал диалог до конца.
-        if (DialogueManager.Instance.StartDialogue(orderLines, OnOrderTold))
+        if (DialogueManager.Instance.StartDialogue(orderLines, OnOrderTold, this))
             State = CustomerState.Talking;
     }
 
@@ -153,7 +153,7 @@ public class Customer : InteractiveObject
         };
 
         // Если диалог по какой-то причине не запустился, клиент просто уходит.
-        if (!DialogueManager.Instance.StartDialogue(lines, Leave))
+        if (!DialogueManager.Instance.StartDialogue(lines, Leave, this))
             Leave();
     }
 

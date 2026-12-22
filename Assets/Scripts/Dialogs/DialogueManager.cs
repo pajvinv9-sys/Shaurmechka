@@ -22,6 +22,7 @@ public class DialogueManager : MonoBehaviour
     /// Идёт ли диалог в данный момент.
     /// </summary>
     public bool IsPlaying { get; private set; }
+    public event Action<InteractiveObject> DialogueStarted;
 
     private DialogueLine[] currentLines;
     private int lineIndex;
@@ -63,16 +64,16 @@ public class DialogueManager : MonoBehaviour
     /// <summary>
     /// Запускает диалог из ассета. Если другой диалог уже идёт, вызов игнорируется.
     /// </summary>
-    public bool StartDialogue(DialogueData data, Action onFinished = null)
+    public bool StartDialogue(DialogueData data, Action onFinished = null, InteractiveObject source = null)
     {
-        return data != null && StartDialogue(data.Lines, onFinished);
+        return data != null && StartDialogue(data.Lines, onFinished, source);
     }
 
     /// <summary>
     /// Запускает диалог из реплик, собранных в коде (например, текст случайного заказа).
     /// </summary>
     /// <returns>true, если диалог запущен.</returns>
-    public bool StartDialogue(DialogueLine[] lines, Action onFinished = null)
+    public bool StartDialogue(DialogueLine[] lines, Action onFinished = null, InteractiveObject source = null)
     {
         UIMessage.ShowHelp("Нажимайте ЛКМ для чтения диалога");
         if (IsPlaying || Time.frameCount == endFrame || lines == null || lines.Length == 0)
@@ -89,6 +90,7 @@ public class DialogueManager : MonoBehaviour
 
         UI.Show();
         ShowCurrentLine();
+        DialogueStarted?.Invoke(source);
         return true;
     }
 

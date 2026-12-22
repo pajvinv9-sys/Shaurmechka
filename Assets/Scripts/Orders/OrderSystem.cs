@@ -27,6 +27,7 @@ public class OrderSystem : MonoBehaviour
     public Recipe CurrentRecipe { get; private set; }
 
     public event Action<int> PointsAwarded;
+    public event Action<Recipe> OrderAccepted;
 
     private float startTime;
 
@@ -105,6 +106,7 @@ public class OrderSystem : MonoBehaviour
     {
         startTime = Time.time;
         Zone.IsAccepting = true;
+        OrderAccepted?.Invoke(CurrentRecipe);
     }
 
     private void OnDelivered(BaseIngredient baseIngredient)
