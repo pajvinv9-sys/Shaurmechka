@@ -569,7 +569,7 @@ public class TimeEventEditor : Editor
         EditorGUILayout.PropertyField(
             startTime,
             new GUIContent(
-                "Задержка запуска",
+                "Время старта события",
                 "Время в секундах до первого запуска события. Для зависимого события дополнительно учитывается точка привязки и смещение относительно родителя."
             )
         );
@@ -582,7 +582,7 @@ public class TimeEventEditor : Editor
     private void DrawDurationSettings()
     {
         DrawHeader(
-            "Длительность события",
+            "Длительность",
             "Настройки продолжительности одного цикла."
         );
 

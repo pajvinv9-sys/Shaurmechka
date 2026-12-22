@@ -31,6 +31,9 @@ public class Rotate : MonoBehaviour
     public float SmoothSpeed { get; private set; } = 20f;
 
     [field: SerializeField]
+    public bool UseSmoothing { get; set; } = false;
+
+    [field: SerializeField]
     public bool FixedCamera { get; set; }
 
     private float yaw;
@@ -40,6 +43,7 @@ public class Rotate : MonoBehaviour
     private Vector2 currentInput;
 
     public Vector2 Input { get; private set; }
+
     public event Action<Vector2> LookApplied;
 
     private void UpdateParams()
@@ -65,12 +69,17 @@ public class Rotate : MonoBehaviour
 
         if (CameraPivot == null || MouseDelta == null)
         {
-            Debug.LogError("CameraPivot или MouseDelta не назначены.", this);
+            Debug.LogError(
+                "CameraPivot или MouseDelta не назначены.",
+                this
+            );
+
             enabled = false;
             return;
         }
 
         yaw = transform.eulerAngles.y;
+
         pitch = CameraPivot.localEulerAngles.x;
 
         if (pitch > 180f)
@@ -111,6 +120,14 @@ public class Rotate : MonoBehaviour
 
         mouseInput = MouseDelta.ReadValue<Vector2>();
         Input = mouseInput;
+
+        if (mouseInput.sqrMagnitude > 0.01f)
+        {
+            Debug.Log(
+                $"Mouse Delta: {mouseInput} | " +
+                $"Magnitude: {mouseInput.magnitude}"
+            );
+        }
     }
 
     private void LateUpdate()
@@ -121,15 +138,32 @@ public class Rotate : MonoBehaviour
             return;
         }
 
-        currentInput = Vector2.Lerp(
-            currentInput,
-            mouseInput,
-            SmoothSpeed * Time.deltaTime
-        );
+        // По умолчанию используем прямой ввод,
+        // как в Starter Assets.
+        if (UseSmoothing)
+        {
+            currentInput = Vector2.Lerp(
+                currentInput,
+                mouseInput,
+                SmoothSpeed * Time.deltaTime
+            );
+        }
+        else
+        {
+            currentInput = mouseInput;
+        }
+
+        if (currentInput.sqrMagnitude < 0.000001f)
+            return;
 
         float yawDelta = currentInput.x * SensitiveX;
+
         float previousPitch = pitch;
+
+        // Горизонтальное вращение.
         yaw += yawDelta;
+
+        // Вертикальное вращение.
         pitch -= currentInput.y * SensitiveY;
 
         pitch = Mathf.Clamp(
@@ -138,21 +172,26 @@ public class Rotate : MonoBehaviour
             MaxCameraAngle
         );
 
-        // Вращение игрока по горизонтали
+        // Вращение игрока.
         transform.rotation = Quaternion.Euler(
             0f,
             yaw,
             0f
         );
 
-        // Вращение камеры по вертикали
+        // Вращение камеры.
         CameraPivot.localRotation = Quaternion.Euler(
             pitch,
             0f,
             0f
         );
 
-        Vector2 lookDelta = new Vector2(yawDelta, pitch - previousPitch);
+        // Сохраняем совместимость с внешними подписчиками.
+        Vector2 lookDelta = new Vector2(
+            yawDelta,
+            pitch - previousPitch
+        );
+
         if (lookDelta != Vector2.zero)
             LookApplied?.Invoke(lookDelta);
     }
