@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,6 +16,8 @@ public class Jump : MonoBehaviour
     [field: SerializeField] public bool CanJump { get; private set; }
 
     public bool InJump { get; private set; }
+
+    public event Action Jumped;
 
     private void OnEnable()
     {
@@ -42,6 +45,7 @@ public class Jump : MonoBehaviour
             
             InJump = true;
             CanJump = false;
+            Jumped?.Invoke();
         }
     }
 

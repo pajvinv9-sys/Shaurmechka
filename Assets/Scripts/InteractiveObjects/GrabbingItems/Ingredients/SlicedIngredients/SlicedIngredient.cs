@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -24,6 +25,8 @@ public abstract class SlicedIngredient : Ingredient, ISliced
     // Расстояние между создаваемыми частями вдоль оси нарезки.
     [field: SerializeField] public float stepOffset { get; private set; }
 
+    private bool isSliced;
+
     /// <summary>
     /// Для этого типа ингредиентов приготовление означает нарезку.
     /// </summary>
@@ -37,8 +40,13 @@ public abstract class SlicedIngredient : Ingredient, ISliced
     /// и добавляет импульсы для визуально естественного разлёта.
     /// После создания частей исходный объект удаляется.
     /// </summary>
-    public void Slice()
+    public IReadOnlyList<GameObject> Slice()
     {
+        if (isSliced || SlicedPiecePrefab == null || SliceCount <= 0)
+            return System.Array.Empty<GameObject>();
+
+        isSliced = true;
+        List<GameObject> pieces = new List<GameObject>(SliceCount);
         Vector3 spawnCenter = transform.position;
         Quaternion spawnRotation = transform.rotation;
 
@@ -108,9 +116,11 @@ public abstract class SlicedIngredient : Ingredient, ISliced
             ) * TorqueAmount;
 
             pieceRb.AddTorque(randomTorque, ForceMode.Impulse);
+            pieces.Add(piece);
         }
 
         // После создания всех частей исходный целый ингредиент больше не нужен.
         Destroy(gameObject);
+        return pieces;
     }
 }

@@ -1,4 +1,5 @@
 
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -39,6 +40,7 @@ public class Rotate : MonoBehaviour
     private Vector2 currentInput;
 
     public Vector2 Input { get; private set; }
+    public event Action<Vector2> LookApplied;
 
     private void UpdateParams()
     {
@@ -125,7 +127,9 @@ public class Rotate : MonoBehaviour
             SmoothSpeed * Time.deltaTime
         );
 
-        yaw += currentInput.x * SensitiveX;
+        float yawDelta = currentInput.x * SensitiveX;
+        float previousPitch = pitch;
+        yaw += yawDelta;
         pitch -= currentInput.y * SensitiveY;
 
         pitch = Mathf.Clamp(
@@ -147,5 +151,9 @@ public class Rotate : MonoBehaviour
             0f,
             0f
         );
+
+        Vector2 lookDelta = new Vector2(yawDelta, pitch - previousPitch);
+        if (lookDelta != Vector2.zero)
+            LookApplied?.Invoke(lookDelta);
     }
 }

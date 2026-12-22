@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -22,6 +24,8 @@ public class Knife : GrabbingItem, IActivate
     private float lastSlice;
     private Coroutine impact;
 
+    public event Action<IngredientTag, IReadOnlyList<GameObject>> IngredientSliced;
+
     /// <summary>
     /// Проверяет возможность нарезки объекта при входе в триггер ножа.
     /// </summary>
@@ -41,7 +45,9 @@ public class Knife : GrabbingItem, IActivate
         // Нарезка выполняется только при достаточной скорости ножа.
         if (Rigidbody.linearVelocity.magnitude < MinCutSpeed) return;
 
-        ingredient.Slice();
+        IReadOnlyList<GameObject> pieces = ingredient.Slice();
+        if (pieces.Count > 0 && ingredient is Ingredient slicedIngredient)
+            IngredientSliced?.Invoke(slicedIngredient.IngredientTag, pieces);
     }
 
     public void Activate()

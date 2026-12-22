@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -10,8 +11,8 @@ public interface ISliced
     public GameObject SlicedPiecePrefab { get; set; }
 
     /// <summary>
-    /// Выполняет нарезку объекта.
+    /// Выполняет нарезку и возвращает созданные части.
     /// Конкретная реализация определяется классом, реализующим интерфейс.
     /// </summary>
-    public void Slice();
+    public IReadOnlyList<GameObject> Slice();
 }
