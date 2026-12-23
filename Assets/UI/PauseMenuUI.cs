@@ -230,6 +230,7 @@ public class PauseMenuUI : MonoBehaviour
 
     private void RegisterControlsPanel()
     {
+        ui.RegisterDropdown("ControlsPanel", Movement.RunKeySetting, "", "settings", Movement.RunKeyChoices, Movement.DefaultRunKey);
         ui.RegisterButton("ControlsPanel", "BackToOptionsButton", () => ui.SetPanel("OptionsPanel"));
     }
 

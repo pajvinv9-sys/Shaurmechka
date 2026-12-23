@@ -64266,10 +64266,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3071273423859575682, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <RunModify>k__BackingField
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3071273423859575682, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
       propertyPath: <RunKey>k__BackingField.m_SingletonActionBindings.Array.data[0].m_Id
       value: d353382c-d146-4a7e-aa2c-a267d52968d4
       objectReference: {fileID: 0}

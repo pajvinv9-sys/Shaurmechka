@@ -80,6 +80,8 @@ public class MainMenuUI : MonoBehaviour
 
     private void RegisterOptionsPanel()
     {
+        ui.RegisterDropdown("OptionsPanel", Movement.RunKeySetting, "", "settings", Movement.RunKeyChoices, Movement.DefaultRunKey);
+
         ui.RegisterButton(
             "OptionsPanel",
             "ToMain",

@@ -149,7 +149,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Movement
   <Speed>k__BackingField: 6
-  <RunModify>k__BackingField: 2
   <MovementKeys>k__BackingField:
     m_Name: Movement Keys
     m_Type: 0

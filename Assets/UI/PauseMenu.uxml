@@ -37,7 +37,9 @@
     </ui:VisualElement>
     <ui:VisualElement name="ControlsPanel" style="flex-grow: 1; margin-top: 2%; margin-right: 2%; margin-bottom: 2%; margin-left: 2%; background-color: rgb(99, 103, 58); border-top-left-radius: 30px; border-top-right-radius: 30px; border-bottom-right-radius: 30px; border-bottom-left-radius: 30px; color: rgb(202, 202, 202); justify-content: space-between; display: none;">
         <ui:Label text="УПРАВЛЕНИЕ" style="font-size: 46px; -unity-font-style: bold; margin-top: 24px; margin-left: 28px; color: rgb(202, 202, 202);"/>
-        <ui:VisualElement name="ControlsContent" style="flex-grow: 1; border-radius: 23px; border-width: 7px; border-color: rgb(0, 0, 0); margin-top: 15px; margin-right: 20px; margin-bottom: 10px; margin-left: 20px; padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px;"/>
+        <ui:VisualElement name="ControlsContent" style="flex-grow: 1; border-radius: 23px; border-width: 7px; border-color: rgb(0, 0, 0); margin-top: 15px; margin-right: 20px; margin-bottom: 10px; margin-left: 20px; padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px;">
+            <ui:DropdownField label="Клавиша бега" name="RunKey" style="font-size: 26px; min-height: 44px;"/>
+        </ui:VisualElement>
         <ui:Button text="Назад" name="BackToOptionsButton" style="align-self: flex-end; margin-right: 20px; margin-bottom: 20px; margin-top: 20px; margin-left: 20px; padding-left: 40px; padding-right: 40px; height: 88px; width: 210px; border-radius: 25px; border-width: 5px; border-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-size: 34px; -unity-text-align: middle-center;"/>
     </ui:VisualElement>
 </ui:UXML>

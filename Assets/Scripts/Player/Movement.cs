@@ -1,12 +1,21 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class Movement : MonoBehaviour
 {
+    public const string RunKeySetting = "RunKey";
+    public const string DefaultRunKey = "Left Shift";
+    public const float RunModify = 1.3f;
+
+    public static IReadOnlyList<string> RunKeyChoices { get; } = Array.AsReadOnly(new[]
+    {
+        DefaultRunKey, "Right Shift", "Left Ctrl", "Right Ctrl", "Left Alt", "Caps Lock", "Tab"
+    });
+
     // Скорость перемещения персонажа.
     [field: SerializeField] public float Speed { get; private set; } = 5f;
-    [field: SerializeField] public float RunModify { get; private set; } = 5f;
     public Rigidbody Rigidbody { get; private set; }
 
     // Действие Input System, отвечающее за ввод направления движения.
@@ -14,18 +23,15 @@ public class Movement : MonoBehaviour
     [field: SerializeField] public InputAction RunKey { get; private set; }
 
     private Vector2 _moveInput;
-    private float speedNow;
-
-    public bool IsWalk => Speed > 0 && !RunKey.IsPressed() && _moveInput.magnitude > 0.01f;
-    public bool IsRun => Speed > 0 && RunModify > 1 && RunKey.IsPressed() && _moveInput.magnitude > 0.01f;
+    private bool HasMovementInput => Speed > 0 && _moveInput.sqrMagnitude > 0.0001f;
+    public bool IsWalk => HasMovementInput && !RunKey.IsPressed();
+    public bool IsRun => HasMovementInput && RunKey.IsPressed();
     public bool IsStay => _moveInput.magnitude < 0.01f;
 
     public event Action<Vector2> MoveApplied;
 
     private void Awake()
     {
-        speedNow = Speed;
-
         if (Rigidbody == null)
         {
             Rigidbody = GetComponent<Rigidbody>();
@@ -49,9 +55,10 @@ public class Movement : MonoBehaviour
         MovementKeys.performed += OnMovement;
         MovementKeys.canceled += OnMovement;
 
+        ApplyRunBinding();
+        RunKey.wantsInitialStateCheck = true;
         RunKey.Enable();
-        RunKey.performed += OnRun;
-        RunKey.canceled += OnWalk;
+        UIController.UpdateParams += ApplyRunBinding;
     }
 
     private void OnDisable()
@@ -61,15 +68,12 @@ public class Movement : MonoBehaviour
         MovementKeys.canceled -= OnMovement;
         MovementKeys.Disable();
 
-        RunKey.performed -= OnRun;
-        RunKey.canceled -= OnWalk;
+        UIController.UpdateParams -= ApplyRunBinding;
         RunKey.Disable();
 
         // Сбрасываем ввод и остаточную скорость, чтобы персонаж не скользил
         // после блокировки управления (например, на время диалога).
         _moveInput = Vector2.zero;
-        speedNow = Speed;
-
         if (Rigidbody != null)
         {
             Vector3 velocity = Rigidbody.linearVelocity;
@@ -92,6 +96,7 @@ public class Movement : MonoBehaviour
 
     private void Move()
     {
+        float speedNow = IsRun ? Speed * RunModify : Speed;
         // Переводим ввод в направление относительно поворота персонажа.
         Vector3 moveDirection =
             transform.right * _moveInput.x +
@@ -112,13 +117,21 @@ public class Movement : MonoBehaviour
             MoveApplied?.Invoke(_moveInput);
     }
 
-    private void OnRun(InputAction.CallbackContext context)
+    private void ApplyRunBinding()
     {
-        speedNow = Speed * RunModify;
-    }
+        string savedKey = UIController.GetJson("", "settings")[RunKeySetting]?.ToString();
+        string selectedKey = DefaultRunKey;
+        foreach (string choice in RunKeyChoices)
+        {
+            if (choice == savedKey)
+            {
+                selectedKey = choice;
+                break;
+            }
+        }
 
-    private void OnWalk(InputAction.CallbackContext context)
-    {
-        speedNow = Speed;
+        string path = "<Keyboard>/" + selectedKey.Replace(" ", "");
+        if (!string.Equals(RunKey.bindings[0].effectivePath, path, StringComparison.OrdinalIgnoreCase))
+            RunKey.ApplyBindingOverride(0, path);
     }
 }
