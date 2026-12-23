@@ -25,6 +25,7 @@ public class Knife : GrabbingItem, IActivate
     private Coroutine impact;
 
     public event Action<IngredientTag, IReadOnlyList<GameObject>> IngredientSliced;
+    public static event Action<Ingredient> VegetableSliced;
 
     /// <summary>
     /// Проверяет возможность нарезки объекта при входе в триггер ножа.
@@ -34,8 +35,6 @@ public class Knife : GrabbingItem, IActivate
     {
         if (Time.time - lastSlice < Reloading) 
             return;
-
-        lastSlice = Time.time;
 
         // Получаем интерфейс, определяющий возможность нарезки объекта.
         ISliced ingredient = other.GetComponent<ISliced>();
@@ -47,7 +46,11 @@ public class Knife : GrabbingItem, IActivate
 
         IReadOnlyList<GameObject> pieces = ingredient.Slice();
         if (pieces.Count > 0 && ingredient is Ingredient slicedIngredient)
+        {
+            lastSlice = Time.time;
             IngredientSliced?.Invoke(slicedIngredient.IngredientTag, pieces);
+            VegetableSliced?.Invoke(slicedIngredient);
+        }
     }
 
     public void Activate()

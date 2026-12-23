@@ -38,6 +38,10 @@ public class DeliveryZone : MonoBehaviour
         Ingredient ingredient =
             other.GetComponentInParent<Ingredient>();
 
+        var tutorial = TutorialManager.Instance;
+        if (tutorial != null && tutorial.IsRunning && !tutorial.CanDeliver(baseIngredient))
+            return;
+
         if (baseIngredient != null && baseIngredient.IsCooked)
         {
             Grab grab = Grab.Instance;
@@ -66,5 +70,13 @@ public class DeliveryZone : MonoBehaviour
 
             Destroy(ingredient.gameObject);
         }
+    }
+
+    private void OnTriggerStay(Collider other)
+    {
+        // Если шаурму завернули прямо в зоне выдачи, вход в триггер мог произойти до смены этапа.
+        var tutorial = TutorialManager.Instance;
+        if (tutorial != null && tutorial.IsRunning && IsAccepting)
+            OnTriggerEnter(other);
     }
 }

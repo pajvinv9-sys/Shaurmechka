@@ -100,6 +100,14 @@ public class Customer : InteractiveObject
         if (State != CustomerState.WaitingToOrder)
             return;
 
+        var tutorial = TutorialManager.Instance;
+        if (tutorial != null && tutorial.IsRunning && OrderSystem.Instance.Customer == this)
+        {
+            if (DialogueManager.Instance.StartDialogue(tutorial.GetOrderDialogue(), OnOrderTold, this))
+                State = CustomerState.Talking;
+            return;
+        }
+
         var speaker = LocalizationHelper.GetStringFromJSON("", "dialogs", "client");
         var greeting = LocalizationHelper.GetPhrase("greetings");
         var recipe = OrderSystem.Instance.CurrentRecipe.name.ToLower();
@@ -124,6 +132,9 @@ public class Customer : InteractiveObject
     {
         State = CustomerState.WaitingForDish;
         OrderAccepted?.Invoke();
+
+        if (TutorialManager.Instance != null && TutorialManager.Instance.IsRunning)
+            return;
 
         string str = LocalizationHelper.GetItem(OrderSystem.CurrentOrder.name);
         if (str.Length > 0)
@@ -157,7 +168,9 @@ public class Customer : InteractiveObject
             Leave();
     }
 
-    private void Leave()
+    public void SetTutorialEmotion(bool? happy) => SetEmotion(happy == null ? Neutral : happy.Value ? Happy : Angry);
+
+    public void Leave()
     {
         Visual.SetActive(false);
         State = CustomerState.Away;
@@ -168,7 +181,10 @@ public class Customer : InteractiveObject
     {
         if (State == CustomerState.WaitingToOrder)
         {
-            UIMessage.ShowHelp(HelpTextOnSighted);
+            if (TutorialManager.Instance != null && TutorialManager.Instance.IsRunning)
+                UIMessage.ShowHelp(LocalizationHelper.Language == "ru" ? "ЛКМ — принять заказ" : "LMB — take the order");
+            else
+                UIMessage.ShowHelp(HelpTextOnSighted);
         }
     }
 }

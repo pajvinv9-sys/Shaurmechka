@@ -74,12 +74,32 @@ public class OrderSystem : MonoBehaviour
 
     private void Start()
     {
-        ScheduleNextCustomer();
+        Zone.IsAccepting = false;
+        if (!IsTutorialRunning)
+            ResumeAfterTutorial();
+    }
+
+    private bool IsTutorialRunning => TryGetComponent(out TutorialManager tutorial) && tutorial.IsRunning;
+
+    public void StartTutorialOrder(Recipe recipe)
+    {
+        CurrentRecipe = recipe;
+        Zone.IsAccepting = false;
+        Customer.Arrive();
+    }
+
+    public void ResumeAfterTutorial()
+    {
+        if (Zone != null && Customer != null && Customer.State == CustomerState.Away && CurrentRecipe == null)
+            ScheduleNextCustomer();
     }
 
     private void ScheduleNextCustomer()
     {
         Zone.IsAccepting = false;
+        if (IsTutorialRunning)
+            return;
+
         StartCoroutine(CustomerArrivesAfterDelay());
     }
 
@@ -105,12 +125,18 @@ public class OrderSystem : MonoBehaviour
     private void OnOrderAccepted()
     {
         startTime = Time.time;
-        Zone.IsAccepting = true;
+        Zone.IsAccepting = !IsTutorialRunning;
         OrderAccepted?.Invoke(CurrentRecipe);
     }
 
     private void OnDelivered(BaseIngredient baseIngredient)
     {
+        if (IsTutorialRunning)
+        {
+            TutorialManager.Instance.OnDelivered(baseIngredient);
+            return;
+        }
+
         Zone.IsAccepting = false;
 
         if (CurrentRecipe == null || baseIngredient == null)

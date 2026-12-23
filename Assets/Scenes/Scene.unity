@@ -40376,6 +40376,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1424456783}
   - component: {fileID: 1424456782}
+  - component: {fileID: 1424456784}
   m_Layer: 0
   m_Name: OrderSystem
   m_TagString: Untagged
@@ -40400,6 +40401,21 @@ MonoBehaviour:
   <MinDelay>k__BackingField: 5
   <MaxDelay>k__BackingField: 15
   <HappyThreshold>k__BackingField: 0.5
+--- !u!114 &1424456784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1424456781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d15418ece51e2ab41ba280f2ab99c357, type: 3}
+  m_Name: ''
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialManager
+  recipe: {fileID: 11400000, guid: e3a3f622b8e1d8642841170ee0840925, type: 2}
+  requiredLookAngle: 25
+  requiredMoveTime: 0.5
 --- !u!4 &1424456783
 Transform:
   m_ObjectHideFlags: 0
@@ -64503,10 +64519,6 @@ PrefabInstance:
     - target: {fileID: 5084728554511252060, guid: 5094876299fb04140a975887c4ae0908, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6326680092220754807, guid: 5094876299fb04140a975887c4ae0908, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 7.723877
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

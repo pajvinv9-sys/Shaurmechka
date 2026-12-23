@@ -236,7 +236,7 @@ public class Grab : MonoBehaviour
     /// </summary>
     private void Drop(InputAction.CallbackContext context)
     {
-        if (Item == null || Item.Rigidbody == null)
+        if (InteractionBlocked || Item == null || Item.Rigidbody == null)
             return;
 
         Item.Rigidbody.AddForce(
@@ -251,8 +251,12 @@ public class Grab : MonoBehaviour
 
     private void Activate(InputAction.CallbackContext context)
     {
-        ItemActivate?.Activate();
+        if (!InteractionBlocked)
+            ItemActivate?.Activate();
     }
+
+    private static bool InteractionBlocked => PauseMenuUI.IsPaused ||
+        (DialogueManager.Instance != null && DialogueManager.Instance.IsPlaying);
 
     private void StopActivate(InputAction.CallbackContext context)
     {
@@ -264,7 +268,7 @@ public class Grab : MonoBehaviour
     /// </summary>
     private void StartObjectRotation(InputAction.CallbackContext context)
     {
-        if (Item == null || Item.Rigidbody == null || Rotate == null)
+        if (InteractionBlocked || Item == null || Item.Rigidbody == null || Rotate == null)
             return;
 
         if (!wasRotate)

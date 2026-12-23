@@ -194,10 +194,13 @@ public class TimeEvent : MonoBehaviour
     /// независимо по собственному расписанию или с ожиданием
     /// указанного родительского события.
     /// </summary>
-    private void Start()
+    private IEnumerator Start()
     {
         if (FindErrors())
-            return;
+            yield break;
+
+        while (TutorialManager.Instance != null && TutorialManager.Instance.IsRunning)
+            yield return null;
         Debug.Log("Ошибок не обнаружено");
         if (!isDependent)
         {

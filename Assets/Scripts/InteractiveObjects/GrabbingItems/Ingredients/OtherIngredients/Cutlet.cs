@@ -12,6 +12,7 @@ public class Cutlet : Ingredient
     [SerializeField] private Material cookedMaterial;
 
     public bool IsCooked { get; private set; }
+    public static event System.Action<Cutlet> Cooked;
     private MeshRenderer meshRenderer;
 
     protected override void Awake()
@@ -30,6 +31,7 @@ public class Cutlet : Ingredient
         meshRenderer.material = cookedMaterial;
         IsCooked = true;
         IngredientTag = IngredientTag.CookedCutlet;
+        Cooked?.Invoke(this);
     }
 
     public override void ObjectDrop()
