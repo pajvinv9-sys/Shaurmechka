@@ -258,58 +258,27 @@ MonoBehaviour:
   <CameraPivot>k__BackingField: {fileID: 3227648828227454178}
   <MouseDelta>k__BackingField:
     m_Name: Mouse Delta
-    m_Type: 0
-    m_ExpectedControlType: 
+    m_Type: 2
+    m_ExpectedControlType: Vector2
     m_Id: d5561581-7876-42b1-96fc-c72ad5e12acf
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings:
-    - m_Name: 2D Vector
-      m_Id: 49eb3434-92cc-4a6e-9bfe-03c6ca2bfacd
-      m_Path: 2DVector
+    - m_Name: 
+      m_Id: 69852ae2-1538-43dc-bb93-ff9c649758c3
+      m_Path: <Mouse>/delta
       m_Interactions: 
       m_Processors: 
       m_Groups: 
       m_Action: Mouse Delta
-      m_Flags: 4
-    - m_Name: up
-      m_Id: 6434f95d-65ba-421a-baf6-1d07d8629cb7
-      m_Path: <Pointer>/delta/up
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Mouse Delta
-      m_Flags: 8
-    - m_Name: down
-      m_Id: 712f4904-e08e-4fde-9f56-6ce700732f3b
-      m_Path: <Pointer>/delta/down
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Mouse Delta
-      m_Flags: 8
-    - m_Name: left
-      m_Id: c449f2bf-ae2f-4d50-9030-095b47f34f41
-      m_Path: <Pointer>/delta/left
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Mouse Delta
-      m_Flags: 8
-    - m_Name: right
-      m_Id: d8287b0b-7aef-47cb-9e9a-1f06797cf29c
-      m_Path: <Pointer>/delta/right
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Mouse Delta
-      m_Flags: 8
+      m_Flags: 0
     m_Flags: 0
   <SensitiveX>k__BackingField: 3
   <SensitiveY>k__BackingField: 3
   <MinCameraAngle>k__BackingField: -80
   <MaxCameraAngle>k__BackingField: 80
   <SmoothSpeed>k__BackingField: 20
+  <UseSmoothing>k__BackingField: 0
   <FixedCamera>k__BackingField: 0
 --- !u!114 &865678797148117300
 MonoBehaviour:
@@ -640,7 +609,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2165386034967718810}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 08e4c54e77e998c4ea140acd549c0aa3, type: 3}
   m_Name: 

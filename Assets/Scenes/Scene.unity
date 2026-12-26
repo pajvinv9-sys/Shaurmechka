@@ -10202,11 +10202,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7605624048287695011, guid: aaf7f1f7e33e7be4b82ee09aed39907d, type: 3}
   m_PrefabInstance: {fileID: 2033383380}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &545115175 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 836223180149063054, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-  m_PrefabInstance: {fileID: 2143684517}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &546347731
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18461,6 +18456,18 @@ PrefabInstance:
     - target: {fileID: 4348343177677574722, guid: 32bfabf2953ca8b499422831b7c58e49, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6759940512258416366, guid: 32bfabf2953ca8b499422831b7c58e49, type: 3}
+      propertyPath: maxSensitivity
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6759940512258416366, guid: 32bfabf2953ca8b499422831b7c58e49, type: 3}
+      propertyPath: minSensitivity
+      value: 0.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 6759940512258416366, guid: 32bfabf2953ca8b499422831b7c58e49, type: 3}
+      propertyPath: defaultSensitivity
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -64233,97 +64240,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 865678797148117300, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <JumpForce>k__BackingField
-      value: 8000
-      objectReference: {fileID: 0}
     - target: {fileID: 1146245176612406143, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
       propertyPath: m_Name
       value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 2127912887161760397, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <LockInAwake>k__BackingField
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2932276973112831695, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3071273423859575682, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <RunModify>k__BackingField
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3071273423859575682, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <RunKey>k__BackingField.m_SingletonActionBindings.Array.data[0].m_Id
-      value: d353382c-d146-4a7e-aa2c-a267d52968d4
-      objectReference: {fileID: 0}
-    - target: {fileID: 3071273423859575682, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <RunKey>k__BackingField.m_SingletonActionBindings.Array.data[0].m_Path
-      value: <Keyboard>/leftShift
-      objectReference: {fileID: 0}
-    - target: {fileID: 3585313877193432808, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: player
-      value: 
-      objectReference: {fileID: 545115175}
-    - target: {fileID: 3585313877193432808, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <Distance>k__BackingField
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3585313877193432808, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <ActionKey>k__BackingField.m_SingletonActionBindings.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3585313877193432808, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <RotateObjectKey>k__BackingField.m_SingletonActionBindings.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3585313877193432808, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <ActionKey>k__BackingField.m_SingletonActionBindings.Array.data[0].m_Id
-      value: c3403f59-744e-4cb0-b3aa-06d73fac5754
-      objectReference: {fileID: 0}
-    - target: {fileID: 3585313877193432808, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <ActionKey>k__BackingField.m_SingletonActionBindings.Array.data[0].m_Path
-      value: <Keyboard>/e
-      objectReference: {fileID: 0}
-    - target: {fileID: 3585313877193432808, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <ActionKey>k__BackingField.m_SingletonActionBindings.Array.data[0].m_Action
-      value: Action Key
-      objectReference: {fileID: 0}
-    - target: {fileID: 3585313877193432808, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <RotateObjectKey>k__BackingField.m_SingletonActionBindings.Array.data[0].m_Id
-      value: 8d2f73c8-efd6-4677-913a-f86a619fe244
-      objectReference: {fileID: 0}
-    - target: {fileID: 3585313877193432808, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <RotateObjectKey>k__BackingField.m_SingletonActionBindings.Array.data[0].m_Path
-      value: <Keyboard>/r
-      objectReference: {fileID: 0}
-    - target: {fileID: 3585313877193432808, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <RotateObjectKey>k__BackingField.m_SingletonActionBindings.Array.data[0].m_Action
-      value: Rotate Object Key
-      objectReference: {fileID: 0}
-    - target: {fileID: 4767804652868576686, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <SensitiveX>k__BackingField
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 4767804652868576686, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <SensitiveY>k__BackingField
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 4767804652868576686, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <MaxAcceleration>k__BackingField
-      value: 10
-      objectReference: {fileID: 0}
     - target: {fileID: 4767804652868576686, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
       propertyPath: <MouseDelta>k__BackingField.m_Type
       value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 4767804652868576686, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <AccelerationStrength>k__BackingField
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 4767804652868576686, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <AccelerationSmoothness>k__BackingField
-      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 4767804652868576686, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
       propertyPath: <MouseDelta>k__BackingField.m_ExpectedControlType
@@ -64346,44 +64273,8 @@ PrefabInstance:
       value: <Mouse>/delta
       objectReference: {fileID: 0}
     - target: {fileID: 4767804652868576686, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <MouseDelta>k__BackingField.m_SingletonActionBindings.Array.data[1].m_Path
-      value: <Mouse>/delta/up
-      objectReference: {fileID: 0}
-    - target: {fileID: 4767804652868576686, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <MouseDelta>k__BackingField.m_SingletonActionBindings.Array.data[2].m_Path
-      value: <Mouse>/delta/down
-      objectReference: {fileID: 0}
-    - target: {fileID: 4767804652868576686, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <MouseDelta>k__BackingField.m_SingletonActionBindings.Array.data[3].m_Path
-      value: <Mouse>/delta/left
-      objectReference: {fileID: 0}
-    - target: {fileID: 4767804652868576686, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: <MouseDelta>k__BackingField.m_SingletonActionBindings.Array.data[4].m_Path
-      value: <Mouse>/delta/right
-      objectReference: {fileID: 0}
-    - target: {fileID: 4767804652868576686, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
       propertyPath: <MouseDelta>k__BackingField.m_SingletonActionBindings.Array.data[0].m_Flags
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7587760450473614885, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: field of view
-      value: 59.7
-      objectReference: {fileID: 0}
-    - target: {fileID: 7587760450473614885, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: near clip plane
-      value: 0.01
-      objectReference: {fileID: 0}
-    - target: {fileID: 7602608655829304502, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: m_Material
-      value: 
-      objectReference: {fileID: 13400000, guid: 07eb62d300ae1f741abe3c601aea70a5, type: 2}
-    - target: {fileID: 8897564592712119734, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: m_LinearDamping
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8897564592712119734, guid: 3339594cca233284eb6ba690dd7a0966, type: 3}
-      propertyPath: m_AngularDamping
-      value: 5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
