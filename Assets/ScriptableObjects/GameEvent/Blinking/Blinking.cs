@@ -9,6 +9,7 @@ public class Blinking : GameEvent
     private LightController light;
     [SerializeField] private float interval;
     [SerializeField] Color[] colors;
+
     public override void Activate()
     {
         light = FindAnyObjectByType<LightController>();
@@ -18,7 +19,7 @@ public class Blinking : GameEvent
             Debug.LogError("LightController не найден!");
             return;
         }
-
+        
         light.Blinking(
             interval,
             colors
@@ -28,5 +29,10 @@ public class Blinking : GameEvent
     public override void Deactivate()
     {
         light.StopBlinking();
+    }
+
+    public override void DeactivateImmediate()
+    {
+        light?.StopBlinkingImmediate();
     }
 }

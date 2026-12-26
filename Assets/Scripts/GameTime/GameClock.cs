@@ -33,10 +33,10 @@ public class GameClock : MonoBehaviour
     public string TimeText => $"{Hours:00}:{Minutes:00}";
 
     /// <summary>Каждая игровая минута. Параметр: минут с начала суток (13:30 = 810).</summary>
-    public event Action<int> MinutePassed;
+    public static event Action<int> MinutePassed;
 
     /// <summary>День закончился (время дошло до EndHour).</summary>
-    public event Action DayEnded;
+    public static event Action DayEnded;
 
     private int lastMinute;
 

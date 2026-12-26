@@ -448,6 +448,17 @@ public class TimeEvent : MonoBehaviour
         CurrentState = EventState.Finished;
         AEnd?.Invoke();
     }
+
+    public void DeactivateImmediate()
+    {
+        foreach (var e in gameEvents)
+            e.DeactivateImmediate();
+    }
+    public void Deactivate()
+    {
+        foreach (var e in gameEvents)
+            e.Deactivate();
+    }
 }
 
 

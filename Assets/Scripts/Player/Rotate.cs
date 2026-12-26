@@ -120,14 +120,6 @@ public class Rotate : MonoBehaviour
 
         mouseInput = MouseDelta.ReadValue<Vector2>();
         Input = mouseInput;
-
-        if (mouseInput.sqrMagnitude > 0.01f)
-        {
-            Debug.Log(
-                $"Mouse Delta: {mouseInput} | " +
-                $"Magnitude: {mouseInput.magnitude}"
-            );
-        }
     }
 
     private void LateUpdate()

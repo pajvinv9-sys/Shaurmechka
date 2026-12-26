@@ -1,30 +1,45 @@
+
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using TMPro;
 using UnityEngine;
 
 public class LightController : MonoBehaviour
 {
-    [field: SerializeField] public List<Light> Lights = new();
-    public bool IsActive => Lights.Count > 0 && Lights[0].enabled;
-    [field:SerializeField] public TextMeshPro ActivityScreen;
-    private bool isBlinking;
+    [field: SerializeField]
+    public List<Light> Lights = new();
+
+    [field: SerializeField]
+    public TextMeshPro ActivityScreen;
+
+    public bool IsActive => Lights.Exists(light => light != null && light.enabled);
+
+    private Coroutine blinkingCoroutine;
+
+    private List<bool> initialStates = new();
+    private List<Color> initialColors = new();
+
     public void On()
     {
-        if(ActivityScreen != null) ActivityScreen.text = "вкл";
+        if (ActivityScreen != null)
+            ActivityScreen.text = "вкл";
+
         foreach (Light light in Lights)
         {
-            light.enabled = true;
+            if (light != null)
+                light.enabled = true;
         }
     }
 
     public void Off()
     {
-        if (ActivityScreen != null) ActivityScreen.text = "выкл";
+        if (ActivityScreen != null)
+            ActivityScreen.text = "выкл";
+
         foreach (Light light in Lights)
         {
-            light.enabled = false;
+            if (light != null)
+                light.enabled = false;
         }
     }
 
@@ -32,51 +47,86 @@ public class LightController : MonoBehaviour
     {
         foreach (Light light in Lights)
         {
-            light.enabled = !light.enabled;
+            if (light != null)
+                light.enabled = !light.enabled;
         }
-        if (ActivityScreen != null)
-        {
-            if (IsActive) ActivityScreen.text = "вкл";
-            else ActivityScreen.text = "выкл";
-        }   
-    }
-    public void ChangeColor(Color color)
-    {
-        foreach(Light light in Lights)
-        {
-            light.color = color;
-        }
+
+        UpdateScreen();
     }
 
+    private void UpdateScreen()
+    {
+        if (ActivityScreen != null)
+            ActivityScreen.text = IsActive ? "вкл" : "выкл";
+    }
+
+    public void ChangeColor(Color color)
+    {
+        foreach (Light light in Lights)
+        {
+            if (light != null)
+                light.color = color;
+        }
+    }
 
     public void Blinking(float interval, params Color[] colors)
     {
-        if (interval <= 0 )
+        if (interval <= 0)
         {
             Debug.LogError("Интервал должен быть положительным", this);
             return;
         }
 
-        StartCoroutine(BlinkingCoroutine(interval, colors));
+        if (Lights.Count == 0)
+        {
+            Debug.LogWarning("Список Lights пуст", this);
+            return;
+        }
+
+        // Останавливаем предыдущее мигание
+        if (blinkingCoroutine != null)
+        {
+            StopCoroutine(blinkingCoroutine);
+            blinkingCoroutine = null;
+        }
+
+        // Сохраняем исходное состояние
+        SaveInitialState();
+
+        blinkingCoroutine = StartCoroutine(
+            BlinkingCoroutine(interval, colors)
+        );
+    }
+
+    private void SaveInitialState()
+    {
+        initialStates.Clear();
+        initialColors.Clear();
+
+        foreach (Light light in Lights)
+        {
+            if (light != null)
+            {
+                initialStates.Add(light.enabled);
+                initialColors.Add(light.color);
+            }
+            else
+            {
+                initialStates.Add(false);
+                initialColors.Add(Color.white);
+            }
+        }
     }
 
     private IEnumerator BlinkingCoroutine(
         float interval,
-        params Color[] colors)
+        Color[] colors)
     {
-        float timer = 0f;
         float blinkTimer = 0f;
         int colorIndex = 0;
 
-        List<bool> initialStates = new();
-        foreach (Light light in Lights)
-            initialStates.Add(light.enabled);
-        Color startColor = Lights[0].color;
-
-        isBlinking = true;
-        while (isBlinking)
+        while (true)
         {
-            timer += Time.deltaTime;
             blinkTimer += Time.deltaTime;
 
             if (blinkTimer >= interval)
@@ -84,27 +134,78 @@ public class LightController : MonoBehaviour
                 blinkTimer -= interval;
 
                 foreach (Light light in Lights)
-                    light.enabled = !light.enabled;
+                {
+                    if (light != null)
+                        light.enabled = !light.enabled;
+                }
 
                 if (colors != null && colors.Length > 0)
                 {
                     foreach (Light light in Lights)
-                        light.color = colors[colorIndex];
+                    {
+                        if (light != null)
+                            light.color = colors[colorIndex];
+                    }
+
                     colorIndex = (colorIndex + 1) % colors.Length;
                 }
+
+                UpdateScreen();
             }
 
             yield return null;
         }
-
-        for (int i = 0; i < initialStates.Count; i++)
-        {
-            Lights[i].enabled = initialStates[i];
-            Lights[i].color = startColor;
-        }
     }
+
     public void StopBlinking()
     {
-        isBlinking = false;
+        if (blinkingCoroutine == null)
+            return;
+
+        StopCoroutine(blinkingCoroutine);
+        blinkingCoroutine = null;
+
+        RestoreInitialState();
+    }
+
+    public void StopBlinkingImmediate()
+    {
+        if (blinkingCoroutine != null)
+        {
+            StopCoroutine(blinkingCoroutine);
+            blinkingCoroutine = null;
+        }
+
+        RestoreInitialState();
+    }
+
+    private void RestoreInitialState()
+    {
+        for (int i = 0; i < Lights.Count; i++)
+        {
+            Light light = Lights[i];
+
+            if (light == null)
+                continue;
+
+            if (i < initialStates.Count)
+                light.enabled = initialStates[i];
+
+            if (i < initialColors.Count)
+                light.color = initialColors[i];
+        }
+
+        UpdateScreen();
+    }
+
+    private void OnDisable()
+    {
+        if (blinkingCoroutine != null)
+        {
+            StopCoroutine(blinkingCoroutine);
+            blinkingCoroutine = null;
+        }
+
+        RestoreInitialState();
     }
 }

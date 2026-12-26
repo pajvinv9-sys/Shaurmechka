@@ -17,12 +17,15 @@ public class OrderSystem : MonoBehaviour
     [field: SerializeField] public DeliveryZone Zone { get; private set; }
 
     [Header("Появление клиентов")]
-    [field: SerializeField] public float MinDelay { get; private set; } = 5f;
-    [field: SerializeField] public float MaxDelay { get; private set; } = 15f;
+    [field: SerializeField, Min(0f)]
+    public float MinDelay { get; private set; } = 5f;
+
+    [field: SerializeField, Min(0f)]
+    public float MaxDelay { get; private set; } = 15f;
 
     [Header("Реакция клиента")]
-    [Tooltip("Доля выполненного заказа, начиная с которой клиент доволен.")]
-    [field: SerializeField] public float HappyThreshold { get; private set; } = 1;
+    [field: SerializeField, Range(0f, 1f)]
+    public float HappyThreshold { get; private set; } = 1f;
 
     public Recipe CurrentRecipe { get; private set; }
 
@@ -30,8 +33,16 @@ public class OrderSystem : MonoBehaviour
     public event Action<Recipe> OrderAccepted;
 
     private float startTime;
+    private Coroutine arrivalCoroutine;
+    private bool orderCompleted;
 
-    public static Recipe CurrentOrder => Instance.CurrentRecipe;
+    public static Recipe CurrentOrder =>
+        Instance != null ? Instance.CurrentRecipe : null;
+
+    private bool IsTutorialRunning =>
+        TryGetComponent(out TutorialManager tutorial) &&
+        tutorial.IsRunning;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -45,10 +56,17 @@ public class OrderSystem : MonoBehaviour
 
     private void OnEnable()
     {
-        Customer.OrderAccepted += OnOrderAccepted;
-        Customer.Left += ScheduleNextCustomer;
-        Zone.Delivered += OnDelivered;
-        Zone.DeliveredIngredient += OnDelivered;
+        if (Customer != null)
+        {
+            Customer.OrderAccepted += OnOrderAccepted;
+            Customer.Left += OnCustomerLeft;
+        }
+
+        if (Zone != null)
+        {
+            Zone.Delivered += OnDelivered;
+            Zone.DeliveredIngredient += OnDelivered;
+        }
     }
 
     private void OnDisable()
@@ -56,7 +74,7 @@ public class OrderSystem : MonoBehaviour
         if (Customer != null)
         {
             Customer.OrderAccepted -= OnOrderAccepted;
-            Customer.Left -= ScheduleNextCustomer;
+            Customer.Left -= OnCustomerLeft;
         }
 
         if (Zone != null)
@@ -64,6 +82,8 @@ public class OrderSystem : MonoBehaviour
             Zone.Delivered -= OnDelivered;
             Zone.DeliveredIngredient -= OnDelivered;
         }
+
+        StopArrivalCoroutine();
     }
 
     private void OnDestroy()
@@ -74,155 +94,300 @@ public class OrderSystem : MonoBehaviour
 
     private void Start()
     {
+        if (Zone == null || Customer == null)
+        {
+            Debug.LogError("OrderSystem: не назначены ссылки!", this);
+            enabled = false;
+            return;
+        }
+
         Zone.IsAccepting = false;
+
         if (!IsTutorialRunning)
             ResumeAfterTutorial();
     }
 
-    private bool IsTutorialRunning => TryGetComponent(out TutorialManager tutorial) && tutorial.IsRunning;
-
-    public void StartTutorialOrder(Recipe recipe)
-    {
-        CurrentRecipe = recipe;
-        Zone.IsAccepting = false;
-        Customer.Arrive();
-    }
+    // --------------------------------------------------
+    // Появление клиентов
+    // --------------------------------------------------
 
     public void ResumeAfterTutorial()
     {
-        if (Zone != null && Customer != null && Customer.State == CustomerState.Away && CurrentRecipe == null)
-            ScheduleNextCustomer();
+        if (Customer == null || Zone == null)
+            return;
+
+        if (Customer.State != CustomerState.Away ||
+            CurrentRecipe != null)
+            return;
+
+        ScheduleNextCustomer();
     }
 
     private void ScheduleNextCustomer()
     {
-        Zone.IsAccepting = false;
+        Debug.Log($"ScheduleNextCustomer: {Customer.State}");
+
         if (IsTutorialRunning)
             return;
 
-        StartCoroutine(CustomerArrivesAfterDelay());
+        if (arrivalCoroutine != null)
+            return;
+
+        if (Customer.State != CustomerState.Away)
+            return;
+
+        Zone.IsAccepting = false;
+
+        arrivalCoroutine = StartCoroutine(CustomerArrivesAfterDelay());
+    }
+
+    private void StopArrivalCoroutine()
+    {
+        if (arrivalCoroutine == null)
+            return;
+
+        StopCoroutine(arrivalCoroutine);
+        arrivalCoroutine = null;
     }
 
     private IEnumerator CustomerArrivesAfterDelay()
     {
-        GenerateOrder();
-        Customer.Arrive();
+        Debug.Log("Ожидание следующего клиента...");
 
-        yield return new WaitForSeconds(
-            UnityEngine.Random.Range(MinDelay, MaxDelay)
+        float delay = UnityEngine.Random.Range(
+            MinDelay,
+            Mathf.Max(MinDelay, MaxDelay)
         );
+
+        yield return new WaitForSeconds(delay);
+
+        arrivalCoroutine = null;
+
+        Debug.Log("Время появления клиента!");
+
+        if (IsTutorialRunning ||
+            Customer.State != CustomerState.Away)
+            yield break;
+
+        GenerateOrder();
+
+        if (CurrentRecipe == null)
+            yield break;
+
+        orderCompleted = false;
+        Customer.Arrive();
     }
 
-    /// <summary>
-    /// Создаёт случайный заказ.
-    /// </summary>
     private void GenerateOrder()
     {
         CurrentRecipe = RecipesInGame.GetRandomRecipe();
-        Debug.Log(CurrentRecipe.name);
-    }
-    
-    private void OnOrderAccepted()
-    {
-        startTime = Time.time;
-        Zone.IsAccepting = !IsTutorialRunning;
-        OrderAccepted?.Invoke(CurrentRecipe);
-    }
 
-    private void OnDelivered(BaseIngredient baseIngredient)
-    {
-        if (IsTutorialRunning)
+        if (CurrentRecipe == null)
         {
-            TutorialManager.Instance.OnDelivered(baseIngredient);
+            Debug.LogError("OrderSystem: RecipesInGame вернул null!");
             return;
         }
+
+        Debug.Log($"Новый заказ: {CurrentRecipe.name}");
+    }
+
+    // --------------------------------------------------
+    // Принятие заказа
+    // --------------------------------------------------
+
+    public void StartTutorialOrder(Recipe recipe)
+    {
+        if (recipe == null)
+        {
+            Debug.LogError("OrderSystem: рецепт обучения равен null!");
+            return;
+        }
+
+        StopArrivalCoroutine();
+
+        CurrentRecipe = recipe;
+        orderCompleted = false;
 
         Zone.IsAccepting = false;
 
-        if (CurrentRecipe == null || baseIngredient == null)
+        Customer.Arrive();
+    }
+
+    private void OnOrderAccepted()
+    {
+        if (CurrentRecipe == null)
             return;
 
-        // Создаём копию требуемых ингредиентов рецепта
-        List<IngredientTag> remaining =
-            new List<IngredientTag>(CurrentRecipe.OtherIngredients);
+        if (orderCompleted)
+            return;
 
-        int matched = 0;
+        startTime = Time.time;
 
-        // Проверяем состав блюда
-        foreach (IngredientTag ingredient in baseIngredient.ingredientsInside)
+        Zone.IsAccepting = !IsTutorialRunning;
+
+        OrderAccepted?.Invoke(CurrentRecipe);
+    }
+
+    private void OnCustomerLeft(bool isHappy)
+    {
+        if (IsTutorialRunning)
+            return;
+
+        CurrentRecipe = null;
+        Zone.IsAccepting = false;
+
+        ScheduleNextCustomer();
+    }
+
+    // --------------------------------------------------
+    // Доставка
+    // --------------------------------------------------
+
+    private void OnDelivered(BaseIngredient dish)
+    {
+        if (IsTutorialRunning)
         {
-            if (remaining.Remove(ingredient))
-                matched++;
+            TutorialManager.Instance.OnDelivered(dish);
+            return;
         }
 
-        // Доля выполненного заказа
-        float fraction = CurrentRecipe.OtherIngredients.Count == 0
+        if (!CanProcessDelivery())
+            return;
+
+        if (dish == null || !dish.IsCooked)
+            return;
+
+        int matched = CountMatchedIngredients(dish);
+
+        int required = CurrentRecipe.OtherIngredients.Count;
+
+        float fraction = required == 0
             ? 1f
-            : (float)matched / CurrentRecipe.OtherIngredients.Count;
+            : Mathf.Clamp01((float)matched / required);
 
-        fraction = Mathf.Clamp01(fraction);
+        float timeFactor = GetTimeFactor();
 
-        // Расчёт очков
         float points = Mathf.Lerp(
             -CurrentRecipe.FailPenalty,
             CurrentRecipe.MaxPoints,
             fraction
         );
 
-        float timeFactor = 1f - Mathf.Clamp01(
-            (Time.time - startTime) / CurrentRecipe.BonusTime
-        );
-
-        points += CurrentRecipe.MaxSpeedBonus * fraction * timeFactor;
+        points += CurrentRecipe.MaxSpeedBonus *
+                  fraction *
+                  timeFactor;
 
         int total = Mathf.RoundToInt(points);
 
-        UIMessage.Show(
-            "Заказ: " + CurrentRecipe.name + '\n' +
-            "| состав: " + string.Join(", ", baseIngredient.ingredientsInside) + '\n' +
-            "| совпадений: " + matched + '\n' +
-            "| очки: " + total, 2
-        );
+        bool isHappy = matched > 0 &&
+                       fraction >= HappyThreshold;
 
-        PointsAwarded?.Invoke(total);
-
-        bool isHappy = matched > 0 && fraction >= HappyThreshold;
-
-        Customer.React(isHappy);
+        CompleteOrder(total, isHappy, dish.ingredientsInside, matched);
     }
 
     private void OnDelivered(Ingredient ingredient)
     {
-        Zone.IsAccepting = false;
+        if (IsTutorialRunning)
+            return;
 
-        if (CurrentRecipe.OtherIngredients.Contains(ingredient.IngredientTag))
+        if (!CanProcessDelivery())
+            return;
+
+        if (ingredient == null)
+            return;
+
+        bool matched = CurrentRecipe.OtherIngredients.Contains(
+            ingredient.IngredientTag
+        );
+
+        float timeFactor = GetTimeFactor();
+
+        int total;
+
+        if (matched)
         {
-            float timeFactor = 1f - Mathf.Clamp01(
-                (Time.time - startTime) / CurrentRecipe.BonusTime
-            );
+            float points = CurrentRecipe.MaxPoints +
+                           CurrentRecipe.MaxSpeedBonus * timeFactor;
 
-            var points = CurrentRecipe.MaxPoints + CurrentRecipe.MaxSpeedBonus * timeFactor;
-            var total = Mathf.RoundToInt(points);
-
-            UIMessage.Show(
-                "Заказ: " + string.Join(", ", CurrentRecipe.name) + '\n' +
-                "| очки: " + total, 1
-            );
-
-            PointsAwarded?.Invoke(total);
-            Customer.React(true);
+            total = Mathf.RoundToInt(points);
         }
         else
         {
-            var total = -CurrentRecipe.FailPenalty;
-
-            UIMessage.Show(
-                "Заказ: " + string.Join(", ", CurrentRecipe.name) + '\n' +
-                "| очки: " + total, 1
-            );
-
-            PointsAwarded?.Invoke(total);
-            Customer.React(false);
+            total = -CurrentRecipe.FailPenalty;
         }
+
+        CompleteOrder(
+            total,
+            matched,
+            new List<IngredientTag> { ingredient.IngredientTag },
+            matched ? 1 : 0
+        );
+    }
+
+    private bool CanProcessDelivery()
+    {
+        if (CurrentRecipe == null)
+            return false;
+
+        if (orderCompleted)
+            return false;
+
+        if (Customer.State != CustomerState.WaitingForDish)
+            return false;
+
+        return true;
+    }
+
+    private int CountMatchedIngredients(BaseIngredient dish)
+    {
+        List<IngredientTag> remaining =
+            new List<IngredientTag>(CurrentRecipe.OtherIngredients);
+
+        int matched = 0;
+
+        foreach (IngredientTag ingredient in dish.ingredientsInside)
+        {
+            if (remaining.Remove(ingredient))
+                matched++;
+        }
+
+        return matched;
+    }
+
+    private float GetTimeFactor()
+    {
+        if (CurrentRecipe.BonusTime <= 0f)
+            return 0f;
+
+        return 1f - Mathf.Clamp01(
+            (Time.time - startTime) / CurrentRecipe.BonusTime
+        );
+    }
+
+    private void CompleteOrder(
+        int points,
+        bool isHappy,
+        IEnumerable<IngredientTag> ingredients,
+        int matched)
+    {
+        if (orderCompleted)
+            return;
+
+        orderCompleted = true;
+        Zone.IsAccepting = false;
+
+        string composition = string.Join(", ", ingredients);
+
+        UIMessage.Show(
+            $"Заказ: {CurrentRecipe.name}\n" +
+            $"| состав: {composition}\n" +
+            $"| совпадений: {matched}\n" +
+            $"| очки: {points}",
+            2
+        );
+
+        PointsAwarded?.Invoke(points);
+
+        Customer.React(isHappy);
     }
 }

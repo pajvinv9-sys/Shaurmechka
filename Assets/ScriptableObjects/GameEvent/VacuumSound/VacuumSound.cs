@@ -49,4 +49,9 @@ public class VacuumSound : GameEvent
         IsActive = false;
         normalSnapshot.TransitionTo(transitionTime);
     }
+
+    public override void DeactivateImmediate()
+    {
+        normalSnapshot.TransitionTo(0);
+    }
 }

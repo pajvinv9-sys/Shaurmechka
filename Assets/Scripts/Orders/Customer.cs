@@ -39,10 +39,10 @@ public class Customer : InteractiveObject
         State == CustomerState.WaitingToOrder ? "Принять заказ" : string.Empty;
 
     /// <summary>Игрок выслушал заказ, клиент ждёт блюдо.</summary>
-    public event Action OrderAccepted;
+    public static event Action OrderAccepted;
 
     /// <summary>Клиент ушёл со сцены.</summary>
-    public event Action Left;
+    public static event Action<bool> Left;
 
     private DialogueLine[] orderLines;
     private Camera cam;
@@ -101,80 +101,118 @@ public class Customer : InteractiveObject
             return;
 
         var tutorial = TutorialManager.Instance;
-        if (tutorial != null && tutorial.IsRunning && OrderSystem.Instance.Customer == this)
+
+        if (tutorial != null &&
+            tutorial.IsRunning &&
+            OrderSystem.Instance.Customer == this)
         {
-            if (DialogueManager.Instance.StartDialogue(tutorial.GetOrderDialogue(), OnOrderTold, this))
+            if (DialogueManager.Instance.StartDialogue(
+                tutorial.GetOrderDialogue(),
+                OnOrderTold,
+                this))
+            {
                 State = CustomerState.Talking;
+            }
+
             return;
         }
 
-        var speaker = LocalizationHelper.GetStringFromJSON("", "dialogs", "client");
+        var speaker = LocalizationHelper.GetStringFromJSON(
+            "", "dialogs", "client"
+        );
+
         var greeting = LocalizationHelper.GetPhrase("greetings");
-        var recipe = OrderSystem.Instance.CurrentRecipe.name.ToLower();
-        Debug.Log(recipe);
+
+        var recipe = OrderSystem.Instance.CurrentRecipe;
+
+        if (recipe == null)
+        {
+            Debug.LogError("Customer: текущий заказ отсутствует!");
+            return;
+        }
+
         orderLines = new[]
         {
-            new DialogueLine {
-                Speaker = speaker,
-                Text = greeting },
+        new DialogueLine
+        {
+            Speaker = speaker,
+            Text = greeting
+        },
+        new DialogueLine
+        {
+            Speaker = speaker,
+            Text = LocalizationHelper.GetPhrase(
+                "order_give_me_please",
+                $"recipe:{recipe.name.ToLower()}"
+            )
+        }
+    };
 
-            new DialogueLine {
-                Speaker = speaker,
-                Text = LocalizationHelper.GetPhrase("order_give_me_please",$"recipe:{recipe.ToLower()}")}
-        };
-
-        // Заказ считается принятым, когда игрок пролистал диалог до конца.
-        if (DialogueManager.Instance.StartDialogue(orderLines, OnOrderTold, this))
+        if (DialogueManager.Instance.StartDialogue(
+            orderLines,
+            OnOrderTold,
+            this))
+        {
             State = CustomerState.Talking;
+        }
     }
 
     private void OnOrderTold()
     {
-        State = CustomerState.WaitingForDish;
-        OrderAccepted?.Invoke();
-
-        if (TutorialManager.Instance != null && TutorialManager.Instance.IsRunning)
+        if (State != CustomerState.Talking)
             return;
 
-        string str = LocalizationHelper.GetItem(OrderSystem.CurrentOrder.name);
-        if (str.Length > 0)
-        {
-            str = char.ToUpper(str[0], System.Globalization.CultureInfo.CurrentCulture) + str.Substring(1);
-        }
-        UIMessage.Show("Текущий заказ: " + str, -1);
+        State = CustomerState.WaitingForDish;
 
+        OrderAccepted?.Invoke();
+
+        var tutorial = TutorialManager.Instance;
+
+        if (tutorial != null && tutorial.IsRunning)
+            return;
+
+        string str = LocalizationHelper.GetItem(
+            OrderSystem.CurrentOrder.name
+        );
+
+        if (!string.IsNullOrEmpty(str))
+        {
+            str = char.ToUpper(
+                str[0],
+                System.Globalization.CultureInfo.CurrentCulture
+            ) + str.Substring(1);
+        }
+
+        UIMessage.Show("Текущий заказ: " + str, -1);
     }
 
     /// <summary>
     /// Клиент реагирует на блюдо и уходит.
     /// </summary>
     /// <param name="happy">true, если клиент доволен.</param>
+
     public void React(bool happy)
     {
+        if (State != CustomerState.WaitingForDish)
+            return;
+
         State = CustomerState.Reacting;
+
         SetEmotion(happy ? Happy : Angry);
 
-        DialogueLine[] lines =
-        {
-            new DialogueLine
-            {
-                Speaker = LocalizationHelper.GetStringFromJSON("", "dialogs", "client"),
-                Text = happy ? LocalizationHelper.GetPhrase("thanks") : LocalizationHelper.GetPhrase("failure_order")
-            }
-        };
+        // Сначала клиент уходит.
+        Leave();
 
-        // Если диалог по какой-то причине не запустился, клиент просто уходит.
-        if (!DialogueManager.Instance.StartDialogue(lines, Leave, this))
-            Leave();
+        // Только после этого сообщаем OrderSystem.
+        Left?.Invoke(happy);
     }
 
-    public void SetTutorialEmotion(bool? happy) => SetEmotion(happy == null ? Neutral : happy.Value ? Happy : Angry);
 
+    public void SetTutorialEmotion(bool? happy) => SetEmotion(happy == null ? Neutral : happy.Value ? Happy : Angry);
     public void Leave()
     {
         Visual.SetActive(false);
         State = CustomerState.Away;
-        Left?.Invoke();
     }
 
     public override void ObjectSighted()

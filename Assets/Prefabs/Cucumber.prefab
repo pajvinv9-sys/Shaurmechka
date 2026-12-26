@@ -22,11 +22,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c49cd64b3334f2a44ae5922a4d0f81b1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.135
+      value: 1.8410001
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c49cd64b3334f2a44ae5922a4d0f81b1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.039
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c49cd64b3334f2a44ae5922a4d0f81b1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -106,6 +106,13 @@ MonoBehaviour:
   <CanBeGrab>k__BackingField: 1
   <NeedRotateInStart>k__BackingField: 0
   <RotateInStart>k__BackingField: {x: 0, y: 0, z: 0, w: 0}
+  <SpringInHands>k__BackingField: 20
+  <DampingInHands>k__BackingField: 5
+  <LocalDropForce>k__BackingField: 1
+  <RotateRelativeToCamera>k__BackingField: 1
+  <RotationSpeed>k__BackingField: 5
+  <ObjectRotationSensitivity>k__BackingField: 10
+  <ObjectRotationSmoothness>k__BackingField: 12
   IngredientTag: 1
   <SlicedPiecePrefab>k__BackingField: {fileID: 7244278159662226191, guid: 75db32fe51c4b484f8849c69e22d5c78, type: 3}
   <SliceCount>k__BackingField: 5

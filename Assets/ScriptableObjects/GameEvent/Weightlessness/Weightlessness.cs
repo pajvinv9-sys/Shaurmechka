@@ -78,4 +78,9 @@ public class Weightlessness : GameEvent
 
         IsActive = false;
     }
+    public override void DeactivateImmediate()
+    {
+        Deactivate();
+    }
+
 }

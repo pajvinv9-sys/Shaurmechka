@@ -7937,11 +7937,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RecipesInGame
   recipes:
-  - {fileID: 11400000, guid: 5839a77c7bd69e64a9d8b3d63cbb73d8, type: 2}
-  - {fileID: 11400000, guid: 52b09628884842f47b2c7e382d888a97, type: 2}
-  - {fileID: 11400000, guid: 3e2d2200bf6c5f145b973b468d4e6a22, type: 2}
-  - {fileID: 11400000, guid: 71c2cd8673a5d474a82c61faa982b018, type: 2}
-  - {fileID: 11400000, guid: 90550c8c7cd136446ab5b456ad6c737b, type: 2}
   - {fileID: 11400000, guid: e3a3f622b8e1d8642841170ee0840925, type: 2}
   - {fileID: 11400000, guid: 4bbf907c50d44264bba798826a34d596, type: 2}
   - {fileID: 11400000, guid: e54ccc906910a9e4791042bd54ba77c1, type: 2}
