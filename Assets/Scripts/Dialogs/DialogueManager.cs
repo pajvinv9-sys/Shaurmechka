@@ -59,6 +59,9 @@ public class DialogueManager : MonoBehaviour
     {
         NextKey.started -= OnNext;
         NextKey.Disable();
+
+        if (IsPlaying)
+            EndDialogue(invokeCallback: false);
     }
 
     /// <summary>
@@ -75,7 +78,6 @@ public class DialogueManager : MonoBehaviour
     /// <returns>true, если диалог запущен.</returns>
     public bool StartDialogue(DialogueLine[] lines, Action onFinished = null, InteractiveObject source = null)
     {
-        UIMessage.ShowHelp("Нажимайте ЛКМ для чтения диалога");
         if (IsPlaying || Time.frameCount == endFrame || lines == null || lines.Length == 0)
             return false;
 
@@ -89,14 +91,16 @@ public class DialogueManager : MonoBehaviour
             PlayerInputLock.Instance.Lock();
 
         UI.Show();
+        UIMessage.SetDialogueOpen(true);
         ShowCurrentLine();
+        UIMessage.ShowHelp(LocalizationHelper.Language == "ru" ? "ЛКМ — продолжить" : "LMB — continue");
         DialogueStarted?.Invoke(source);
         return true;
     }
 
     private void OnNext(InputAction.CallbackContext context)
     {
-        if (!IsPlaying || Time.frameCount == startFrame)
+        if (!IsPlaying || PauseMenuUI.IsPaused || Time.frameCount == startFrame)
             return;
 
         lineIndex++;
@@ -113,11 +117,13 @@ public class DialogueManager : MonoBehaviour
         UI.SetLine(line.Speaker, line.Text);
     }
 
-    private void EndDialogue()
+    private void EndDialogue(bool invokeCallback = true)
     {
         IsPlaying = false;
         endFrame = Time.frameCount;
-        UI.Hide();
+        if (UI != null && UI.Panel != null)
+            UI.Hide();
+        UIMessage.SetDialogueOpen(false);
 
         // Сначала снимаем блокировку, затем вызываем колбэк: он может сразу запустить новый диалог.
         if (PlayerInputLock.Instance != null)
@@ -126,7 +132,8 @@ public class DialogueManager : MonoBehaviour
         Action callback = onFinished;
         onFinished = null;
         currentLines = null;
-        callback?.Invoke();
         UIMessage.HideHelp();
+        if (invokeCallback)
+            callback?.Invoke();
     }
 }

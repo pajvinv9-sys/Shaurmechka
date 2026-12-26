@@ -56,9 +56,7 @@ public class PauseMenuUI : MonoBehaviour
         if (ui == null)
             return;
 
-        SelectedDialogueLanguage = string.Equals(defaultDialogueLanguage, "EN", StringComparison.OrdinalIgnoreCase)
-            ? "EN"
-            : "RU";
+        SelectedDialogueLanguage = (LocalizationHelper.Language ?? defaultDialogueLanguage).ToUpperInvariant();
 
         ui.Clear();
         RegisterPanels();
@@ -123,6 +121,7 @@ public class PauseMenuUI : MonoBehaviour
             : "RU";
 
         SelectedDialogueLanguage = normalized;
+        LocalizationHelper.ChangeLanguage(normalized);
         UpdateLanguageSwitchVisuals();
 
         if (invokeEvent)
@@ -231,6 +230,7 @@ public class PauseMenuUI : MonoBehaviour
 
     private void RegisterControlsPanel()
     {
+        ui.RegisterDropdown("ControlsPanel", Movement.RunKeySetting, "", "settings", Movement.RunKeyChoices, Movement.DefaultRunKey);
         ui.RegisterButton("ControlsPanel", "BackToOptionsButton", () => ui.SetPanel("OptionsPanel"));
     }
 

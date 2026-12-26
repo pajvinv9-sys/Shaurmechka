@@ -30,7 +30,7 @@ public class TrashBin : InteractiveObject
     [field: SerializeField] public float EatDuration { get; private set; } = 0.6f;
 
     private readonly Collider[] buffer = new Collider[16];
-    private readonly HashSet<Ingredient> pendingRemoval = new();
+    private readonly HashSet<GrabbingItem> pendingRemoval = new();
 
     public event Action<GrabbingItem> ItemEaten;
 
@@ -78,9 +78,13 @@ public class TrashBin : InteractiveObject
 
         for (int i = 0; i < count; i++)
         {
-            Ingredient item = buffer[i].GetComponentInParent<Ingredient>();
+            GrabbingItem item = buffer[i].GetComponentInParent<GrabbingItem>();
 
-            if (item == null)
+            if (!(item is Ingredient) && !(item is BaseIngredient))
+                continue;
+
+            var tutorial = TutorialManager.Instance;
+            if (tutorial != null && tutorial.IsRunning && !tutorial.CanDiscard(item))
                 continue;
 
             // Предмет в руках не едим: сначала его нужно отпустить или бросить.

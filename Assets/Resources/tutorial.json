@@ -1,0 +1,33 @@
+{
+  "speaker": { "ru": "Первый клиент", "en": "First customer" },
+  "dialogues": {
+    "order": [
+      { "ru": "Привет! Первый день? Мне классическую шаурму с кетчупом, пожалуйста.", "en": "Hey! First day? I'll have a classic shawarma with ketchup, please." },
+      { "ru": "Нарежь помидор и огурец, пожарь котлету. Положи всё это на лаваш с кетчупом и заверни.", "en": "Slice a tomato and a cucumber, then grill a patty. Put everything on flatbread with ketchup and wrap it up." }
+    ],
+    "rejection": [
+      { "ru": "Первую оставим пробной. Выбрось её в пасть мусорки (блядский белый квадрат в углу), а мне сделай такую же с нуля, уже без подсказок.", "en": "Let's call the first one a practice run. Toss it into the bin's mouth, then make me another from scratch without the step-by-step hints." }
+    ],
+    "success": [
+      { "ru": "Вот теперь беру! Помидор, огурец, котлета, кетчуп — всё на месте. Спасибо!", "en": "Now that's my order! Tomato, cucumber, patty, ketchup — it's all there. Thanks!" },
+      { "ru": "Ты справился. Следующий клиент уже на подходе!", "en": "You did it. Your next customer is on the way!" }
+    ]
+  },
+  "hints": {
+    "Look": { "ru": "Подвигай мышью, чтобы осмотреться.", "en": "Move the mouse to look around." },
+    "Move": { "ru": "Пройдись с помощью WASD.", "en": "Walk around using WASD." },
+    "TakeOrder": { "ru": "Подойди к клиенту и нажми ЛКМ, чтобы принять заказ.", "en": "Approach the customer and press LMB to take their order." },
+    "PlaceTomato": { "ru": "Возьми помидор и отпусти его над столом.", "en": "Pick up a tomato and release it above a table." },
+    "SliceTomato": { "ru": "Возьми нож и резко проведи им через помидор. E — удар ножом.", "en": "Grab a knife and swing it through the tomato. Press E to strike." },
+    "PlaceCucumber": { "ru": "Возьми огурец и положи его на стол.", "en": "Pick up a cucumber and put it on a table." },
+    "SliceCucumber": { "ru": "Нарежь огурец ножом.", "en": "Slice the cucumber with the knife." },
+    "CookMeat": { "ru": "Возьми сырую котлету из коробки. Брось её в кольцо гриля.", "en": "Get a raw patty from the box. Throw it into the grill hoop from above." },
+    "PlaceLavash": { "ru": "Возьми лаваш и отпусти его над столом.", "en": "Pick up a flatbread and release it above a table." },
+    "AddSauce": { "ru": "Возьми бутылку кетчупа и нажми E, направив бутылку на лаваш. R + мышь — повернуть бутылку.", "en": "Grab the ketchup bottle and press E while aiming it at the flatbread. Hold R and move the mouse to turn the bottle." },
+    "AddFilling": { "ru": "Добавь на лаваш с кетчупом ломтики помидора, огурца и жареную котлету.", "en": "Add tomato and cucumber slices and a grilled patty to the flatbread with ketchup." },
+    "Wrap": { "ru": "Возьми лаваш с начинкой и нажми E, чтобы завернуть шаурму.", "en": "Pick up the filled flatbread and press E to wrap the shawarma." },
+    "Discard": { "ru": "Выбрось пробную шаурму в пасть мусорки (ПКМ).", "en": "Throw the practice shawarma into the bin's mouth (RMB)." },
+    "Remake": { "ru": "Сделай новую классическую шаурму с кетчупом самостоятельно.", "en": "Make a fresh classic shawarma with ketchup on your own." },
+    "Deliver": { "ru": "Отдай шаурму клиенту: брось её в зону выдачи у окна.", "en": "Serve the shawarma: throw it (RMB) into the delivery zone by the window." }
+  }
+}

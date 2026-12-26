@@ -330,7 +330,7 @@ public class UIController
         string dropdownName,
         string jsonPath,
         string jsonName,
-        List<string> choices,
+        IReadOnlyList<string> choices,
         string defaultValue = ""
     )
     {
@@ -357,9 +357,9 @@ public class UIController
 
         string value = json[dropdownName]?.ToString() ?? defaultValue;
 
-        if (!choices.Contains(value))
+        if (!dropdown.choices.Contains(value))
         {
-            value = choices.Contains(defaultValue)
+            value = dropdown.choices.Contains(defaultValue)
                 ? defaultValue
                 : choices[0];
         }

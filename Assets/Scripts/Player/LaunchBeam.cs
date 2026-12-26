@@ -85,6 +85,14 @@ public class LaunchBeam : MonoBehaviour
             return;
         }
 
+        if (PauseMenuUI.IsPaused || (DialogueManager.Instance != null && DialogueManager.Instance.IsPlaying))
+        {
+            // Не скрываем подсказку диалога при потере цели.
+            CurrentTarget = null;
+            lastSightedObject = null;
+            return;
+        }
+
         // Если игрок держит предмет, фиксируем цель на нём.
         if (Grab.Instance != null && Grab.Instance.Item != null)
         {
@@ -198,6 +206,9 @@ public class LaunchBeam : MonoBehaviour
             RaycastHit currentHit = hits[i];
 
             if (currentHit.distance >= nearestDistance)
+                continue;
+
+            if (currentHit.collider.isTrigger && currentHit.collider.GetComponent<DeliveryZone>() != null)
                 continue;
 
             // Игнорируем предмет, который находится в руках.
